@@ -1,0 +1,39 @@
+# OpenTelemetry Collector: punto único de entrada de telemetría de la app.
+# Recibe OTLP por gRPC (4317) y HTTP (4318).
+# - traces  -> exporter "debug" (se ven en `docker compose logs otel-collector`)
+# - metrics -> exporter "prometheus" (puerto 8889, Prometheus lo scrapea)
+# En H6 se añadirán exporters reales (Tempo/Jaeger o backend gestionado).
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    # Convierte atributos del resource (service.name, etc.) en labels de cada métrica.
+    resource_constant_labels:
+      included: ['service*']
+  debug:
+    verbosity: basic
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      exporters: [prometheus]
