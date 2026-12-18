@@ -9,13 +9,15 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # El runtime es Node 24; no saltamos a tipos de Node 26 sin subir el runtime.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
 
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
+  # El ecosistema docker se activa en H6, cuando el repo tenga su propio Dockerfile.
